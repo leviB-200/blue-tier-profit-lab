@@ -9,10 +9,12 @@ ZIP_PATH="$DIST_DIR/$PACKAGE_NAME.zip"
 rm -rf "$DIST_DIR"
 mkdir -p "$DIST_DIR/$PACKAGE_NAME"
 
-cp "$ROOT_DIR/index.html" "$DIST_DIR/$PACKAGE_NAME/index.html"
-cp "$ROOT_DIR/README.md" "$DIST_DIR/$PACKAGE_NAME/README.md"
+STAGING_DIR="$DIST_DIR/$PACKAGE_NAME"
 
-( cd "$DIST_DIR" && zip -qr "$ZIP_PATH" "$PACKAGE_NAME" )
+cp "$ROOT_DIR/index.html" "$STAGING_DIR/index.html"
+cp "$ROOT_DIR/README.md" "$STAGING_DIR/README.md"
+
+( cd "$STAGING_DIR" && zip -qr "$ZIP_PATH" . )
 
 cat <<MSG
 Created Tiiny Host package at: $ZIP_PATH

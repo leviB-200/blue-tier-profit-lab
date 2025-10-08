@@ -22,6 +22,16 @@ This tiny tool runs anywhere (desktop, phone) and can be hosted on GitHub Pages 
    - **Branch:** `main` (or `master`) → `/root`
 4. Visit the published URL (GitHub will show it in the Pages section).
 
+## Preview locally (avoid 404s)
+
+Before uploading anywhere, double-check the app runs locally:
+
+```bash
+python3 -m http.server 4173
+```
+
+Then open <http://localhost:4173/index.html> in your browser. If you see the dashboard instead of a 404, your copy is good.
+
 ## Deploy to Tiiny Host (shareable link in ~60 seconds)
 
 Tiiny Host lets you publish static sites by uploading a single `.zip`. Use the
@@ -34,6 +44,11 @@ helper script included here:
 The script creates `dist/blue-tier-profit-lab-tiinyhost.zip` with the latest
 `index.html` and this README. Upload that file at [tiiny.host](https://tiiny.host/)
 and the platform will return a public link you can share with adjusters or subs.
+
+> **Tip:** If Tiiny Host shows a 404 after upload, unzip `blue-tier-profit-lab-tiinyhost.zip`
+> on your machine and verify that `index.html` sits at the **top level** of the
+> archive (not inside an extra folder). The packaging script already flattens the
+> structure for you, but manual zips sometimes add the extra directory.
 
 **Manual alternative:** Zip up `index.html` yourself and drag/drop it into
 Tiiny Host’s uploader.
