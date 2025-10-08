@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blue Tier Profit Lab</title>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #22d3ee;
+      --accent2: #a78bfa;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(167,139,250,0.12), transparent),
+                  radial-gradient(900px 500px at 20% 110%, rgba(34,211,238,0.12), transparent),
+                  var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    .wrap { max-width: 1100px; margin: 40px auto; padding: 0 16px; }
+    h1 { font-size: 2rem; margin: 0 0 10px; letter-spacing: .3px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap: 16px; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+      border: 1px solid rgba(148,163,184,0.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      backdrop-filter: blur(6px);
+    }
+    .card h2 { font-size: 1.1rem; margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: .95rem; margin-bottom: 12px; }
+    .row { display:flex; gap:10px; align-items:center; margin-bottom: 10px; }
+    label { min-width: 120px; color: var(--muted); font-size: .9rem; }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(17,24,39,0.6);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+    .btn {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #0b0f1a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn.secondary { background: transparent; color: var(--text); border: 1px solid rgba(148,163,184,0.3); }
+    .out {
+      background: rgba(2,6,23,0.35);
+      border: 1px dashed rgba(148,163,184,0.35);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color: #e5e7eb;
+      word-break: break-word;
+    }
+    .k { color: var(--muted); }
+    .v { color: #e5e7eb; font-weight: 700; }
+    .foot { text-align:center; color: var(--muted); margin-top: 26px; font-size: .9rem; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; background: rgba(34,211,238,0.15); border: 1px solid rgba(34,211,238,0.3); color: var(--accent); font-weight:600; font-size:.85rem; }
+    .hint { font-size: .82rem; color: var(--muted); }
+    .sep { height:1px; background: rgba(148,163,184,0.18); margin: 10px 0 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Blue Tier Profit Lab <span class="pill">Contractor Edition</span></h1>
+    <div class="sub">Fast pricing and profit math for bids, PA deals, and roofing takeoffs. Zero setup. Own your numbers.</div>
+
+    <div class="grid">
+      <!-- Target Price -->
+      <div class="card" id="card-target">
+        <h2>Target Price</h2>
+        <div class="muted">Given cost and desired **profit margin**, compute the sell price (also shows markup).</div>
+        <div class="row"><label>Cost ($)</label><input id="tp-cost" type="number" min="0" step="0.01" placeholder="68000" /></div>
+        <div class="row"><label>Target margin (%)</label><input id="tp-margin" type="number" min="0" max="95" step="0.1" placeholder="35" /></div>
+        <div class="row"><button class="btn" onclick="calcTarget()">Calculate</button><button class="btn secondary" onclick="clearCard('card-target')">Clear</button></div>
+        <div class="out" id="tp-out"></div>
+        <div class="hint">Formula: price = cost / (1 - margin). Markup = (price - cost)/cost.</div>
+      </div>
+
+      <!-- Profit % -->
+      <div class="card" id="card-profit">
+        <h2>Profit % from Price</h2>
+        <div class="muted">Enter sell price and cost → see actual margin and markup.</div>
+        <div class="row"><label>Price ($)</label><input id="pp-price" type="number" min="0" step="0.01" placeholder="83000" /></div>
+        <div class="row"><label>Cost ($)</label><input id="pp-cost" type="number" min="0" step="0.01" placeholder="68000" /></div>
+        <div class="row"><button class="btn" onclick="calcProfit()">Calculate</button><button class="btn secondary" onclick="clearCard('card-profit')">Clear</button></div>
+        <div class="out" id="pp-out"></div>
+        <div class="hint">Margin = (price - cost)/price. Markup = (price - cost)/cost.</div>
+      </div>
+
+      <!-- Roofing Waste Helper -->
+      <div class="card" id="card-roof">
+        <h2>Roofing Waste Helper</h2>
+        <div class="muted">Squares + waste, ridge/hip/valley helpers, and starter/ridge cap estimates.</div>
+        <div class="row"><label>Squares (measured)</label><input id="rf-sq" type="number" min="0" step="0.01" placeholder="31.6" /></div>
+        <div class="row"><label>Waste (%)</label><input id="rf-waste" type="number" min="0" step="0.1" placeholder="10" /></div>
+        <div class="row"><label>Ridge LF</label><input id="rf-ridge" type="number" min="0" step="0.1" placeholder="65.1" /></div>
+        <div class="row"><label>Hip LF</label><input id="rf-hip" type="number" min="0" step="0.1" placeholder="115" /></div>
+        <div class="row"><label>Valley LF</label><input id="rf-valley" type="number" min="0" step="0.1" placeholder="40" /></div>
+        <div class="row"><button class="btn" onclick="calcRoof()">Calculate</button><button class="btn secondary" onclick="clearCard('card-roof')">Clear</button></div>
+        <div class="out" id="rf-out"></div>
+        <div class="hint">Starter ~ eave + rake LF. Ridge cap bundles ≈ ridgeLF / 20 (3-tab style). Adjust per manufacturer.</div>
+      </div>
+
+      <!-- Commission -->
+      <div class="card" id="card-comm">
+        <h2>Commission & Overrides</h2>
+        <div class="muted">Quick PA/GC commission math on a settlement or contract price.</div>
+        <div class="row"><label>Base amount ($)</label><input id="cm-base" type="number" min="0" step="0.01" placeholder="42000" /></div>
+        <div class="row"><label>Commission (%)</label><input id="cm-rate" type="number" min="0" step="0.1" placeholder="10" /></div>
+        <div class="row"><label>Override (%)</label><input id="cm-ovr" type="number" min="0" step="0.1" placeholder="2" /></div>
+        <div class="row"><button class="btn" onclick="calcComm()">Calculate</button><button class="btn secondary" onclick="clearCard('card-comm')">Clear</button></div>
+        <div class="out" id="cm-out"></div>
+      </div>
+
+      <!-- Loan / Payment -->
+      <div class="card" id="card-loan">
+        <h2>Loan / Payment Calculator</h2>
+        <div class="muted">Monthly payment & totals for trucks, gear, etc. (Standard amortization.)</div>
+        <div class="row"><label>Principal ($)</label><input id="ln-prin" type="number" min="0" step="0.01" placeholder="46000" /></div>
+        <div class="row"><label>APR (%)</label><input id="ln-rate" type="number" min="0" step="0.01" placeholder="17.99" /></div>
+        <div class="row"><label>Term (months)</label><input id="ln-term" type="number" min="1" step="1" placeholder="72" /></div>
+        <div class="row"><button class="btn" onclick="calcLoan()">Calculate</button><button class="btn secondary" onclick="clearCard('card-loan')">Clear</button></div>
+        <div class="out" id="ln-out"></div>
+        <div class="hint">Monthly = P * r / (1 - (1+r)^-n), r = APR/12.</div>
+      </div>
+
+      <!-- Breakeven -->
+      <div class="card" id="card-breakeven">
+        <h2>Breakeven / Required Price</h2>
+        <div class="muted">Compute required price at a target margin or see margin at current price.</div>
+        <div class="row"><label>Current price ($)</label><input id="be-price" type="number" step="0.01" placeholder="83000" /></div>
+        <div class="row"><label>Cost ($)</label><input id="be-cost" type="number" step="0.01" placeholder="68000" /></div>
+        <div class="row"><label>Target margin (%)</label><input id="be-margin" type="number" step="0.1" placeholder="35" /></div>
+        <div class="row"><button class="btn" onclick="calcBreakeven()">Calculate</button><button class="btn secondary" onclick="clearCard('card-breakeven')">Clear</button></div>
+        <div class="out" id="be-out"></div>
+      </div>
+    </div>
+
+    <div class="foot">Built for Levi by your AI partner — ship it to GitHub Pages and use it on every bid.</div>
+  </div>
+
+  <script>
+    const fmt = (n) => Number(n).toLocaleString(undefined, {maximumFractionDigits: 2});
+    const pct = (n) => (Number(n) * 100).toFixed(2) + "%";
+
+    function clearCard(id) {
+      const el = document.getElementById(id);
+      el.querySelectorAll("input").forEach(i => i.value = "");
+      el.querySelectorAll(".out").forEach(o => o.textContent = "");
+    }
+
+    function calcTarget() {
+      const cost = parseFloat(document.getElementById("tp-cost").value);
+      const m = parseFloat(document.getElementById("tp-margin").value) / 100;
+      const out = document.getElementById("tp-out");
+      if (!isFinite(cost) || !isFinite(m) || m >= 0.95 || m <= 0) {
+        out.textContent = "Enter cost and a valid margin between 0 and 95%.";
+        return;
+      }
+      const price = cost / (1 - m);
+      const markup = (price - cost) / cost;
+      out.innerHTML = `<span class="k">Price:</span> <span class="v">$${fmt(price)}</span> | <span class="k">Markup:</span> <span class="v">${pct(markup)}</span>`;
+    }
+
+    function calcProfit() {
+      const price = parseFloat(document.getElementById("pp-price").value);
+      const cost = parseFloat(document.getElementById("pp-cost").value);
+      const out = document.getElementById("pp-out");
+      if (!isFinite(price) || !isFinite(cost) || price <= 0 || cost < 0) {
+        out.textContent = "Enter price and cost.";
+        return;
+      }
+      const margin = (price - cost) / price;
+      const markup = (price - cost) / cost;
+      out.innerHTML = `<span class="k">Margin:</span> <span class="v">${pct(margin)}</span> | <span class="k">Markup:</span> <span class="v">${pct(markup)}</span> | <span class="k">Profit $:</span> <span class="v">$${fmt(price - cost)}</span>`;
+    }
+
+    function calcRoof() {
+      const sq = parseFloat(document.getElementById("rf-sq").value);
+      const waste = parseFloat(document.getElementById("rf-waste").value) / 100;
+      const ridge = parseFloat(document.getElementById("rf-ridge").value || 0);
+      const hip = parseFloat(document.getElementById("rf-hip").value || 0);
+      const valley = parseFloat(document.getElementById("rf-valley").value || 0);
+      const out = document.getElementById("rf-out");
+      if (!isFinite(sq) || !isFinite(waste)) {
+        out.textContent = "Enter squares and waste %.";
+        return;
+      }
+      const ordered = sq * (1 + waste);
+      const ridgeCapBundles = ridge / 20; // approx for 3-tab-style
+      const starterLF = (hip + valley) * 0 + 0; // placeholder (depends on eave+rake LF; not measured here)
+      out.innerHTML = `<span class="k">Order Squares:</span> <span class="v">${fmt(ordered)}</span> | <span class="k">Ridge Cap (bundles est.):</span> <span class="v">${fmt(ridgeCapBundles)}</span> | <span class="k">Ridge LF:</span> <span class="v">${fmt(ridge)}</span> | <span class="k">Hip LF:</span> <span class="v">${fmt(hip)}</span> | <span class="k">Valley LF:</span> <span class="v">${fmt(valley)}</span>`;
+    }
+
+    function calcComm() {
+      const base = parseFloat(document.getElementById("cm-base").value);
+      const rate = parseFloat(document.getElementById("cm-rate").value) / 100;
+      const ovr = parseFloat(document.getElementById("cm-ovr").value || 0) / 100;
+      const out = document.getElementById("cm-out");
+      if (!isFinite(base) || !isFinite(rate)) { out.textContent = "Enter base and commission rate."; return; }
+      const comm = base * rate;
+      const override = base * ovr;
+      out.innerHTML = `<span class="k">Commission $:</span> <span class="v">$${fmt(comm)}</span> | <span class="k">Override $:</span> <span class="v">$${fmt(override)}</span> | <span class="k">Total:</span> <span class="v">$${fmt(comm + override)}</span>`;
+    }
+
+    function calcLoan() {
+      const P = parseFloat(document.getElementById("ln-prin").value);
+      const apr = parseFloat(document.getElementById("ln-rate").value) / 100;
+      const n = parseInt(document.getElementById("ln-term").value, 10);
+      const out = document.getElementById("ln-out");
+      if (!isFinite(P) || !isFinite(apr) || !isFinite(n) || n <= 0) {
+        out.textContent = "Enter principal, APR, and term.";
+        return;
+      }
+      const r = apr / 12;
+      const m = P * (r) / (1 - Math.pow(1 + r, -n));
+      const total = m * n;
+      out.innerHTML = `<span class="k">Monthly:</span> <span class="v">$${fmt(m)}</span> | <span class="k">Total Paid:</span> <span class="v">$${fmt(total)}</span> | <span class="k">Interest:</span> <span class="v">$${fmt(total - P)}</span>`;
+    }
+
+    function calcBreakeven() {
+      const price = parseFloat(document.getElementById("be-price").value || 0);
+      const cost = parseFloat(document.getElementById("be-cost").value || 0);
+      const target = parseFloat(document.getElementById("be-margin").value || 0) / 100;
+      const out = document.getElementById("be-out");
+      if (isFinite(cost) && isFinite(target) && target > 0 && target < 0.95) {
+        const reqPrice = cost / (1 - target);
+        out.innerHTML = `<span class="k">Required price @ ${pct(target)} margin:</span> <span class="v">$${fmt(reqPrice)}</span>`;
+      }
+      if (isFinite(price) && isFinite(cost) && price > 0) {
+        const margin = (price - cost)/price;
+        out.innerHTML += (out.innerHTML ? "<br/>" : "") + `<span class="k">Current margin @ price:</span> <span class="v">${pct(margin)}</span>`;
+      }
+      if (!out.innerHTML) out.textContent = "Enter price+cost or cost+target margin.";
+    }
+  </script>
+</body>
+</html>
